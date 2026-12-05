@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- `gradient --help` draws each option group (`rich_help_panel`) with a gradient border and title; the options inside keep Typer's colors. The panels use `$GRADIENT_COLORS` when it is set (and valid), otherwise one random 5-hue spectrum shared by every panel. Usage-error panels are unchanged. See `rich_gradient_cli.help`.
+- Help now opens with `gradient <version>` in a static gradient of the same colors as the panels, with the version's digits in bold white (`VERSION_DIGITS_STYLE`). It is printed once and doesn't animate, so help appears straight away (`--version` still prints plain text).
+- Any help text Typer prints without a color of its own (the description, the usage line, option help and defaults) is drawn in the panels' gradient; text Typer colors (option names, metavars, `Usage:`) keeps its color. See `PlainTextGradient` in `rich_gradient_cli.help`.
+- The help screen starts with a blank line and ends with exactly one.
+- The help epilog now shows: the docs URL (`DOCS_URL`) in a rainbow gradient that is also a terminal hyperlink to the docs. It is set with `typer.Typer(epilog=...)` and passed on to the `main` command, because a single-command Typer app otherwise never displays the app-level epilog.
+- A bare trailing `-h` (`gradient -h`, `gradient FILE -h`) now shows help instead of failing with a missing value. `-h LINES` still means `--head LINES`.
+- The version string moved to `rich_gradient_cli.version` (still re-exported as `rich_gradient_cli.VERSION`).
+
+- `gradient --version` (`-v`) now shows `gradient <version>` as an animated gradient on an interactive terminal: the help colors with bold white digits, cycling for 3 seconds (`VERSION_ANIMATION_SECONDS`; Ctrl+C stops it early). With `RICH_GRADIENT_ANIMATE=0` it is one static gradient frame, and off a terminal it is still the plain `gradient <version>` line, so scripts are unaffected.
+
+### Fixed
+
+- `pyproject.toml`: restored the `description` key (it had been mistyped as `gradiedescription`).
+
 ## 0.4.9 - 2026-11-25
 
 ### Changed

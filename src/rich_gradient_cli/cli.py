@@ -3,22 +3,18 @@
 import sys
 from pathlib import Path
 from enum import Enum
-from importlib.metadata import PackageNotFoundError, version
 from typing import Annotated, Optional
 
 import typer
 from rich.console import Console, RenderableType
 
 from .export import export_renderable
+from .help import DOCS_URL, GradientHelpCommand, show_animated_version
 from .options import parse_padding, parse_style, validate_colors, validate_highlights
 from .render import RenderConfig, Runnable, build_output, spectrum_output
 from .resource import Mode, Resource, ResourceError, detect_mode, read_resource
 from .telemetry import run_telemetry_action
-
-try:
-    VERSION = version("rich-gradient-cli")
-except PackageNotFoundError:  # pragma: no cover - running from a bare checkout
-    VERSION = "0.0.0"
+from .version import VERSION
 
 EXIT_ERROR = 1
 
@@ -69,7 +65,7 @@ class Box(str, Enum):
 app = typer.Typer(
     add_completion=False,
     rich_markup_mode="rich",
-    no_args_is_help=False,
+    no_args_is_help=True,
     context_settings={"help_option_names": ["--help"]},
     help=(
         "Render text, files, URLs, or stdin with a [b]rich-gradient[/b] gradient.\n\n"
@@ -77,14 +73,14 @@ app = typer.Typer(
         "The renderable is auto-detected from the file extension unless a mode "
         "flag such as [b]--markdown[/b] is given."
     ),
-    epilog="https://maxludden.github.io/rich-gradient-cli",
+    epilog=DOCS_URL,
 )
 
 
 def _version_callback(value: bool) -> None:
-    """Print the version and exit when ``--version`` is passed."""
+    """Print the version (an animated gradient on a terminal) and exit for ``--version``."""
     if value:
-        typer.echo(f"gradient {VERSION}")
+        show_animated_version(Console())
         raise typer.Exit()
 
 
@@ -143,7 +139,9 @@ def _warn_ignored(
         )
 
 
-@app.command()
+# A single-command Typer app builds its click command from the command alone and
+# drops the app-level epilog, so hand Typer(epilog=...) to the command explicitly.
+@app.command(cls=GradientHelpCommand, epilog=app.info.epilog)
 def main(
     resource: Annotated[
         Optional[str],
