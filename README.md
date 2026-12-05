@@ -97,7 +97,7 @@ Run `gradient --help` for the full list, or read the [options reference](https:/
 <summary><code>gradient --help</code></summary>
 
 ```text
-             gradient 0.4.10
+             gradient 0.4.11
 
  Usage: gradient [OPTIONS] [PATH,TEXT,URL, or '-']
 
