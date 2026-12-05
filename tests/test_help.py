@@ -35,6 +35,15 @@ from rich_gradient_cli.help import (
 
 runner = CliRunner()
 
+#: Matches ANSI color (CSI) and hyperlink (OSC 8) escapes.
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\]8;[^\x1b]*\x1b\\")
+
+
+def strip_ansi(output: str) -> str:
+    """Return ``output`` without escapes: Typer forces color under CI (``GITHUB_ACTIONS``)."""
+    return ANSI.sub("", output)
+
+
 #: Matches a truecolor foreground escape and captures its "r;g;b".
 TRUECOLOR = re.compile(r"\x1b\[[0-9;]*?38;2;(\d+;\d+;\d+)")
 
@@ -129,7 +138,7 @@ def test_epilog_is_rainbow_docs_link() -> None:
 def test_help_frame_and_epilog() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    output = result.output
+    output = strip_ansi(result.output)
     assert output.startswith("\n ")  # a blank line, then the banner
     assert output.count(DOCS_URL) == 1  # Typer's own epilog is suppressed
     lines = output.splitlines()
@@ -176,10 +185,11 @@ def test_version_markup() -> None:
 def test_help_shows_version_banner_first(flag: str) -> None:
     result = runner.invoke(app, [flag])
     assert result.exit_code == 0
-    lines = result.output.splitlines()
+    output = strip_ansi(result.output)
+    lines = output.splitlines()
     assert lines[0] == ""
     assert lines[1].strip() == f"gradient {VERSION}"
-    assert "Usage:" in result.output
+    assert "Usage:" in output
 
 
 @pytest.mark.parametrize(

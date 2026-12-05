@@ -15,6 +15,10 @@ All notable changes to this project will be documented in this file.
 - The version string moved to `rich_gradient_cli.version` (still re-exported as `rich_gradient_cli.VERSION`).
 - `gradient --version` (`-v`) now shows `gradient <version>` as an animated gradient on an interactive terminal: the help colors with bold white digits, cycling for 3 seconds (`VERSION_ANIMATION_SECONDS`; Ctrl+C stops it early). With `RICH_GRADIENT_ANIMATE=0` it is one static gradient frame, and off a terminal it is still the plain `gradient <version>` line, so scripts are unaffected.
 
+### Fixed
+
+- The help tests strip ANSI escapes before comparing text, so they pass in CI, where Typer forces color because `GITHUB_ACTIONS` is set.
+
 ## 0.4.9 - 2026-11-25
 
 ### Changed
