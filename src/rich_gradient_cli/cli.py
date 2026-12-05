@@ -1,9 +1,9 @@
 """The ``gradient`` command: one command, modeled on Textualize/rich-cli."""
 
 import sys
-from pathlib import Path
 from enum import Enum
-from typing import Annotated, Optional
+from pathlib import Path
+from typing import Annotated
 
 import typer
 from rich.console import Console, RenderableType
@@ -84,7 +84,7 @@ def _version_callback(value: bool) -> None:
         raise typer.Exit()
 
 
-def _telemetry_callback(value: Optional[TelemetryAction]) -> None:
+def _telemetry_callback(value: TelemetryAction | None) -> None:
     """Handle ``--telemetry`` and exit, without rendering anything."""
     if value is not None:
         typer.echo(run_telemetry_action(value.value))
@@ -144,7 +144,7 @@ def _warn_ignored(
 @app.command(cls=GradientHelpCommand, epilog=app.info.epilog)
 def main(
     resource: Annotated[
-        Optional[str],
+        str | None,
         typer.Argument(
             metavar="[PATH,TEXT,URL, or '-']",
             show_default=False,
@@ -165,15 +165,15 @@ def main(
     columns: Annotated[bool, typer.Option("--columns", help="Lay out each line as a column cell.", rich_help_panel=RENDERABLE)] = False,
     spectrum: Annotated[bool, typer.Option("--spectrum", help="Show the rich-gradient color spectrum.", rich_help_panel=RENDERABLE)] = False,
     # --- Gradient -------------------------------------------------------------
-    colors: Annotated[Optional[str], typer.Option("--colors", envvar="GRADIENT_COLORS", metavar="COLORS", help="Comma-separated gradient colors (names, hex, CSS names).", rich_help_panel=GRADIENT)] = None,
-    bgcolors: Annotated[Optional[str], typer.Option("--bgcolors", metavar="COLORS", help="Comma-separated background colors.", rich_help_panel=GRADIENT)] = None,
+    colors: Annotated[str | None, typer.Option("--colors", envvar="GRADIENT_COLORS", metavar="COLORS", help="Comma-separated gradient colors (names, hex, CSS names).", rich_help_panel=GRADIENT)] = None,
+    bgcolors: Annotated[str | None, typer.Option("--bgcolors", metavar="COLORS", help="Comma-separated background colors.", rich_help_panel=GRADIENT)] = None,
     rainbow: Annotated[bool, typer.Option("--rainbow", help="Use the rainbow spectrum (ignores --colors).", rich_help_panel=GRADIENT)] = False,
     hues: Annotated[int | None, typer.Option("--hues", min=2, max=17, help="Number of spectrum hues for --rainbow / no colors (default 5), or for --spectrum (default all 17).", rich_help_panel=GRADIENT)] = None,
-    repeat_scale: Annotated[Optional[float], typer.Option("--repeat-scale", min=0.01, help="How many times the gradient repeats across the output.", rich_help_panel=GRADIENT)] = None,
-    highlight_word: Annotated[Optional[list[str]], typer.Option("--highlight-word", metavar="WORD=STYLE", help="Style a word (repeatable).", rich_help_panel=GRADIENT)] = None,
-    highlight_regex: Annotated[Optional[list[str]], typer.Option("--highlight-regex", metavar="PATTERN=STYLE", help="Style regex matches (repeatable).", rich_help_panel=GRADIENT)] = None,
+    repeat_scale: Annotated[float | None, typer.Option("--repeat-scale", min=0.01, help="How many times the gradient repeats across the output.", rich_help_panel=GRADIENT)] = None,
+    highlight_word: Annotated[list[str] | None, typer.Option("--highlight-word", metavar="WORD=STYLE", help="Style a word (repeatable).", rich_help_panel=GRADIENT)] = None,
+    highlight_regex: Annotated[list[str] | None, typer.Option("--highlight-regex", metavar="PATTERN=STYLE", help="Style regex matches (repeatable).", rich_help_panel=GRADIENT)] = None,
     animate: Annotated[bool, typer.Option("--animate", help="Animate the gradient (interactive terminals only).", rich_help_panel=GRADIENT)] = False,
-    duration: Annotated[Optional[float], typer.Option("--duration", min=0.01, help="Stop animating after this many seconds.", rich_help_panel=GRADIENT)] = None,
+    duration: Annotated[float | None, typer.Option("--duration", min=0.01, help="Stop animating after this many seconds.", rich_help_panel=GRADIENT)] = None,
     # --- Layout ---------------------------------------------------------------
     left: Annotated[bool, typer.Option("--left", "-l", help="Align block to the left.", rich_help_panel=LAYOUT)] = False,
     right: Annotated[bool, typer.Option("--right", "-r", help="Align block to the right.", rich_help_panel=LAYOUT)] = False,
@@ -183,15 +183,15 @@ def main(
     text_center: Annotated[bool, typer.Option("--text-center", "-C", help="Justify text to the center.", rich_help_panel=LAYOUT)] = False,
     text_full: Annotated[bool, typer.Option("--text-full", "-F", help="Justify text to both edges.", rich_help_panel=LAYOUT)] = False,
     vertical_align: Annotated[VerticalAlign, typer.Option("--vertical-align", help="Vertically align the block.", rich_help_panel=LAYOUT)] = VerticalAlign.MIDDLE,
-    width: Annotated[Optional[int], typer.Option("--width", "-w", min=1, metavar="SIZE", help="Fit output to SIZE characters.", rich_help_panel=LAYOUT)] = None,
-    max_width: Annotated[Optional[int], typer.Option("--max-width", "-W", min=1, metavar="SIZE", help="Set maximum width to SIZE characters.", rich_help_panel=LAYOUT)] = None,
-    expand: Annotated[Optional[bool], typer.Option("--expand/--no-expand", "-e", help="Expand to full width (default: auto).", rich_help_panel=LAYOUT)] = None,
-    padding: Annotated[Optional[str], typer.Option("--padding", "-d", metavar="TOP,RIGHT,BOTTOM,LEFT", help="Padding around output: 1, 2 or 4 comma-separated integers.", rich_help_panel=LAYOUT)] = None,
-    panel: Annotated[Optional[Box], typer.Option("--panel", "-a", metavar="BOX", help="Wrap the output in a gradient panel: ascii, ascii2, square, rounded, heavy, double, none.", rich_help_panel=LAYOUT)] = None,
+    width: Annotated[int | None, typer.Option("--width", "-w", min=1, metavar="SIZE", help="Fit output to SIZE characters.", rich_help_panel=LAYOUT)] = None,
+    max_width: Annotated[int | None, typer.Option("--max-width", "-W", min=1, metavar="SIZE", help="Set maximum width to SIZE characters.", rich_help_panel=LAYOUT)] = None,
+    expand: Annotated[bool | None, typer.Option("--expand/--no-expand", "-e", help="Expand to full width (default: auto).", rich_help_panel=LAYOUT)] = None,
+    padding: Annotated[str | None, typer.Option("--padding", "-d", metavar="TOP,RIGHT,BOTTOM,LEFT", help="Padding around output: 1, 2 or 4 comma-separated integers.", rich_help_panel=LAYOUT)] = None,
+    panel: Annotated[Box | None, typer.Option("--panel", "-a", metavar="BOX", help="Wrap the output in a gradient panel: ascii, ascii2, square, rounded, heavy, double, none.", rich_help_panel=LAYOUT)] = None,
     panel_style: Annotated[str, typer.Option("--panel-style", "-S", metavar="STYLE", help="Panel border style.", rich_help_panel=LAYOUT)] = "",
     border_only: Annotated[bool, typer.Option("--border-only", help="With --panel, paint only the border with the gradient; the content keeps its own colors.", rich_help_panel=LAYOUT)] = False,
-    title: Annotated[Optional[str], typer.Option("--title", metavar="TEXT", help="Panel (or table) title.", rich_help_panel=LAYOUT)] = None,
-    caption: Annotated[Optional[str], typer.Option("--caption", metavar="TEXT", help="Panel (or table) caption.", rich_help_panel=LAYOUT)] = None,
+    title: Annotated[str | None, typer.Option("--title", metavar="TEXT", help="Panel (or table) title.", rich_help_panel=LAYOUT)] = None,
+    caption: Annotated[str | None, typer.Option("--caption", metavar="TEXT", help="Panel (or table) caption.", rich_help_panel=LAYOUT)] = None,
     # --- Content --------------------------------------------------------------
     style: Annotated[str, typer.Option("--style", "-s", metavar="STYLE", help="Rich style applied to the text.", rich_help_panel=CONTENT)] = "",
     markup: Annotated[bool, typer.Option("--markup/--no-markup", help="Parse Rich console markup in text.", rich_help_panel=CONTENT)] = True,
@@ -199,25 +199,25 @@ def main(
     hyperlinks: Annotated[bool, typer.Option("--hyperlinks", "-y", help="Render hyperlinks in Markdown.", rich_help_panel=CONTENT)] = False,
     no_wrap: Annotated[bool, typer.Option("--no-wrap", help="Don't word wrap text or code.", rich_help_panel=CONTENT)] = False,
     tab_size: Annotated[int, typer.Option("--tab-size", min=1, help="Tab width.", rich_help_panel=CONTENT)] = 4,
-    head: Annotated[Optional[int], typer.Option("--head", "-h", min=1, metavar="LINES", help="Display the first LINES (--syntax, --csv, --ipynb; ignored elsewhere).", rich_help_panel=CONTENT)] = None,
-    tail: Annotated[Optional[int], typer.Option("--tail", "-t", min=1, metavar="LINES", help="Display the last LINES (--syntax, --csv, --ipynb; ignored elsewhere).", rich_help_panel=CONTENT)] = None,
-    lexer: Annotated[Optional[str], typer.Option("--lexer", "-x", metavar="LEXER", help="Pygments lexer for --syntax.", rich_help_panel=CONTENT)] = None,
+    head: Annotated[int | None, typer.Option("--head", "-h", min=1, metavar="LINES", help="Display the first LINES (--syntax, --csv, --ipynb; ignored elsewhere).", rich_help_panel=CONTENT)] = None,
+    tail: Annotated[int | None, typer.Option("--tail", "-t", min=1, metavar="LINES", help="Display the last LINES (--syntax, --csv, --ipynb; ignored elsewhere).", rich_help_panel=CONTENT)] = None,
+    lexer: Annotated[str | None, typer.Option("--lexer", "-x", metavar="LEXER", help="Pygments lexer for --syntax.", rich_help_panel=CONTENT)] = None,
     theme: Annotated[str, typer.Option("--theme", envvar="RICH_THEME", metavar="THEME", help="Pygments theme for code.", rich_help_panel=CONTENT)] = "monokai",
     line_numbers: Annotated[bool, typer.Option("--line-numbers", "-n", help="Show line numbers.", rich_help_panel=CONTENT)] = False,
     guides: Annotated[bool, typer.Option("--guides", "-g", help="Show indentation guides.", rich_help_panel=CONTENT)] = False,
     rule_style: Annotated[str, typer.Option("--rule-style", metavar="STYLE", help="Style for --rule.", rich_help_panel=CONTENT)] = "",
-    rule_char: Annotated[Optional[str], typer.Option("--rule-char", metavar="CHARACTER", help="Single character for --rule (overrides --thickness).", rich_help_panel=CONTENT)] = None,
+    rule_char: Annotated[str | None, typer.Option("--rule-char", metavar="CHARACTER", help="Single character for --rule (overrides --thickness).", rich_help_panel=CONTENT)] = None,
     thickness: Annotated[int, typer.Option("--thickness", min=0, max=3, help="Rule thickness, 0-3.", rich_help_panel=CONTENT)] = 2,
-    delimiter: Annotated[Optional[str], typer.Option("--delimiter", metavar="CHAR", help="CSV delimiter (default: auto-detect).", rich_help_panel=CONTENT)] = None,
+    delimiter: Annotated[str | None, typer.Option("--delimiter", metavar="CHAR", help="CSV delimiter (default: auto-detect).", rich_help_panel=CONTENT)] = None,
     no_header: Annotated[bool, typer.Option("--no-header", help="Treat the first CSV row as data.", rich_help_panel=CONTENT)] = False,
     max_depth: Annotated[int, typer.Option("--max-depth", min=1, help="Directory depth for --tree.", rich_help_panel=CONTENT)] = 2,
     spectrum_output_: Annotated[SpectrumOutput, typer.Option("--spectrum-output", help="Format for --spectrum.", rich_help_panel=CONTENT)] = SpectrumOutput.TABLE,
     # --- Output ---------------------------------------------------------------
-    export_html: Annotated[Optional[str], typer.Option("--export-html", "-o", metavar="PATH", help="Write HTML to PATH.", rich_help_panel=OUTPUT)] = None,
-    export_svg: Annotated[Optional[str], typer.Option("--export-svg", metavar="PATH", help="Write SVG to PATH.", rich_help_panel=OUTPUT)] = None,
+    export_html: Annotated[str | None, typer.Option("--export-html", "-o", metavar="PATH", help="Write HTML to PATH.", rich_help_panel=OUTPUT)] = None,
+    export_svg: Annotated[str | None, typer.Option("--export-svg", metavar="PATH", help="Write SVG to PATH.", rich_help_panel=OUTPUT)] = None,
     pager: Annotated[bool, typer.Option("--pager", help="Display in an interactive pager.", rich_help_panel=OUTPUT)] = False,
     force_terminal: Annotated[bool, typer.Option("--force-terminal", help="Keep ANSI codes when not writing to a terminal.", rich_help_panel=OUTPUT)] = False,
-    telemetry: Annotated[Optional[TelemetryAction], typer.Option("--telemetry", callback=_telemetry_callback, is_eager=True, metavar="[enable|disable|status]", help="Manage opt-in anonymous usage telemetry, then exit.", rich_help_panel=OUTPUT)] = None,
+    telemetry: Annotated[TelemetryAction | None, typer.Option("--telemetry", callback=_telemetry_callback, is_eager=True, metavar="[enable|disable|status]", help="Manage opt-in anonymous usage telemetry, then exit.", rich_help_panel=OUTPUT)] = None,
     version_: Annotated[bool, typer.Option("--version", "-v", callback=_version_callback, is_eager=True, help="Print version and exit.", rich_help_panel=OUTPUT)] = False,
 ) -> None:
     """Render text, files, URLs, or stdin with a [b]rich-gradient[/b] gradient.

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- Type hints use `X | None` instead of `typing.Optional[X]` throughout (all were in `cli.py`). Ruff now enforces this with `UP007` and `UP045`.
+- `scripts/generate_command_svgs.py` also saves `gradient --help` as plain text (`write_help_text`): to `docs/snippets/commands/help.txt`, which the Options page includes in a collapsible block under the help screenshot, and into `README.md` between `<!-- gradient-help:start -->` / `<!-- gradient-help:end -->` as a collapsible code block. The script now runs the installed `gradient` script, so help screenshots say `Usage: gradient` instead of `Usage: python -m rich_gradient_cli`.
+- README and Options docs: `-h LINES` is `--head LINES`, and a bare `-h` shows help (they used to say to always use `--help`).
+
 ## 0.4.10 - 2026-12-05
 
 ### Changed

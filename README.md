@@ -81,7 +81,7 @@ gradient README.md --export-svg readme.svg    # also save as SVG (or -o file.htm
 
 ### Options at a glance
 
-Options shared with `rich-cli` keep the same spelling, and gradient options are long-only. Note that `-h` means `--head`, so use `--help` for help.
+Options shared with `rich-cli` keep the same spelling, and gradient options are long-only. `-h LINES` means `--head LINES`, but a bare `-h` (or `gradient FILE -h`) shows help, the same as `--help`.
 
 | Group | Options |
 |---|---|
@@ -91,6 +91,135 @@ Options shared with `rich-cli` keep the same spelling, and gradient options are 
 | Output | `-o`/`--export-html`, `--export-svg`, `--pager`, `--force-terminal`, `-v`/`--version` |
 
 Run `gradient --help` for the full list, or read the [options reference](https://maxludden.github.io/rich-gradient-cli/options/).
+
+<!-- gradient-help:start -->
+<details>
+<summary><code>gradient --help</code></summary>
+
+```text
+             gradient 0.4.10
+
+ Usage: gradient [OPTIONS] [PATH,TEXT,URL, or '-']
+
+ Render text, files, URLs, or stdin with a rich-gradient gradient.
+
+ RESOURCE is a file path, an http(s) URL, - for stdin, or literal text.
+ The renderable is auto-detected from the file extension unless a flag such as
+ --markdown is given.
+
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────╮
+│   resource      [PATH,TEXT,URL, or '-']  File, URL, '-' for stdin, or literal text.              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────╮
+│ --help          Show this message and exit.                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Renderable ─────────────────────────────────────────────────────────────────────────────────────╮
+│ --print     -p        Print console markup as gradient text.                                     │
+│ --rule      -u        Display a horizontal rule titled RESOURCE.                                 │
+│ --json      -J        Display as JSON.                                                           │
+│ --markdown  -m        Display as Markdown.                                                       │
+│ --rst                 Display reStructuredText.                                                  │
+│ --csv                 Display CSV/TSV as a table.                                                │
+│ --ipynb               Display a Jupyter notebook.                                                │
+│ --syntax              Syntax highlighting.                                                       │
+│ --inspect             Inspect a Python object, e.g. 'str' or 'rich.console.Console'.             │
+│                       Imports/evals RESOURCE: never pass untrusted text.                         │
+│ --tree                Display a directory (or lines of text) as a tree.                          │
+│ --columns             Lay out each line as a column cell.                                        │
+│ --spectrum            Show the rich-gradient color spectrum.                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Gradient ───────────────────────────────────────────────────────────────────────────────────────╮
+│ --colors                 COLORS                    Comma-separated gradient colors (names, hex,  │
+│                                                    CSS names).                                   │
+│                                                    [env var: GRADIENT_COLORS]                    │
+│ --bgcolors               COLORS                    Comma-separated background colors.            │
+│ --rainbow                                          Use the rainbow spectrum (ignores --colors).  │
+│ --hues                   INTEGER RANGE [2<=x<=17]  Number of spectrum hues for --rainbow / no    │
+│                                                    colors (default 5), or for --spectrum         │
+│                                                    (default all 17).                             │
+│ --repeat-scale           FLOAT RANGE [x>=0.01]     How many times the gradient repeats across    │
+│                                                    the output.                                   │
+│ --highlight-word         WORD=STYLE                Style a word (repeatable).                    │
+│ --highlight-regex        PATTERN=STYLE             Style regex matches (repeatable).             │
+│ --animate                                          Animate the gradient (interactive terminals   │
+│                                                    only).                                        │
+│ --duration               FLOAT RANGE [x>=0.01]     Stop animating after this many seconds.       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Layout ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ --left            -l                                        Align block to the left.             │
+│ --right           -r                                        Align block to the right.            │
+│ --center          -c                                        Align block to the center.           │
+│ --text-left       -L                                        Justify text to the left.            │
+│ --text-right      -R                                        Justify text to the right.           │
+│ --text-center     -C                                        Justify text to the center.          │
+│ --text-full       -F                                        Justify text to both edges.          │
+│ --vertical-align                     [top|middle|bottom]    Vertically align the block.          │
+│                                                             [default: middle]                    │
+│ --width           -w                 SIZE [x>=1]            Fit output to SIZE characters.       │
+│ --max-width       -W                 SIZE [x>=1]            Set maximum width to SIZE            │
+│                                                             characters.                          │
+│ --expand          -e  --no-expand                           Expand to full width (default:       │
+│                                                             auto).                               │
+│ --padding         -d                 TOP,RIGHT,BOTTOM,LEFT  Padding around output: 1, 2 or 4     │
+│                                                             comma-separated integers.            │
+│ --panel           -a                 BOX                    Wrap the output in a gradient panel: │
+│                                                             ascii, ascii2, square, rounded,      │
+│                                                             heavy, double, none.                 │
+│ --panel-style     -S                 STYLE                  Panel border style.                  │
+│ --border-only                                               With --panel, paint only the border  │
+│                                                             with the gradient; the content keeps │
+│                                                             its own colors.                      │
+│ --title                              TEXT                   Panel (or table) title.              │
+│ --caption                            TEXT                   Panel (or table) caption.            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Content ────────────────────────────────────────────────────────────────────────────────────────╮
+│ --style            -s                 STYLE                    Rich style applied to the text.   │
+│ --markup               --no-markup                             Parse Rich console markup in      │
+│                                                                text.                             │
+│                                                                [default: markup]                 │
+│ --emoji            -j                                          Enable emoji codes such as ✨.    │
+│ --hyperlinks       -y                                          Render hyperlinks in Markdown.    │
+│ --no-wrap                                                      Don't word wrap text or code.     │
+│ --tab-size                            INTEGER RANGE [x>=1]     Tab width. [default: 4]           │
+│ --head             -h                 LINES [x>=1]             Display the first LINES           │
+│                                                                (--syntax, --csv, --ipynb;        │
+│                                                                ignored elsewhere).               │
+│ --tail             -t                 LINES [x>=1]             Display the last LINES (--syntax, │
+│                                                                --csv, --ipynb; ignored           │
+│                                                                elsewhere).                       │
+│ --lexer            -x                 LEXER                    Pygments lexer for --syntax.      │
+│ --theme                               THEME                    Pygments theme for code.          │
+│                                                                [env var: RICH_THEME]             │
+│                                                                [default: monokai]                │
+│ --line-numbers     -n                                          Show line numbers.                │
+│ --guides           -g                                          Show indentation guides.          │
+│ --rule-style                          STYLE                    Style for --rule.                 │
+│ --rule-char                           CHARACTER                Single character for --rule       │
+│                                                                (overrides --thickness).          │
+│ --thickness                           INTEGER RANGE [0<=x<=3]  Rule thickness, 0-3. [default: 2] │
+│ --delimiter                           CHAR                     CSV delimiter (default:           │
+│                                                                auto-detect).                     │
+│ --no-header                                                    Treat the first CSV row as data.  │
+│ --max-depth                           INTEGER RANGE [x>=1]     Directory depth for --tree.       │
+│                                                                [default: 2]                      │
+│ --spectrum-output                     [table|names|hex|csv]    Format for --spectrum.            │
+│                                                                [default: table]                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Output ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ --export-html     -o      PATH                     Write HTML to PATH.                           │
+│ --export-svg              PATH                     Write SVG to PATH.                            │
+│ --pager                                            Display in an interactive pager.              │
+│ --force-terminal                                   Keep ANSI codes when not writing to a         │
+│                                                    terminal.                                     │
+│ --telemetry               [enable|disable|status]  Manage opt-in anonymous usage telemetry, then │
+│                                                    exit.                                         │
+│ --version         -v                               Print version and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+                                                      https://maxludden.github.io/rich-gradient-cli/
+```
+
+</details>
+<!-- gradient-help:end -->
 
 ### Upgrading from 0.3
 

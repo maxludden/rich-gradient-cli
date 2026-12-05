@@ -64,6 +64,10 @@ check_untyped_defs = true
 target-version = "py311"
 src = ["src"]
 
+[tool.ruff.lint]
+# Write optional types as `X | None` / `X | Y`, not `Optional[X]` / `Union[X, Y]`.
+extend-select = ["UP007", "UP045"]
+
 [tool.pylint.messages_control]
 disable = [
     "import-error",

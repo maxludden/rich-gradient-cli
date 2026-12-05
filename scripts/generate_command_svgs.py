@@ -17,6 +17,10 @@ Outputs (``uv run python scripts/generate_command_svgs.py``):
   plus one per renderable mode.
 * ``docs/img/options/<name>.svg`` + ``docs/snippets/options/<name>.sh`` - one per
   gradient/layout/content/output option.
+* ``docs/snippets/commands/help.txt`` - ``gradient --help`` as plain text. The docs
+  include it (``docs/options.md``), and :func:`write_help_text` copies it into
+  ``README.md`` between the ``<!-- gradient-help:start -->`` /
+  ``<!-- gradient-help:end -->`` markers, since GitHub can't include files.
 
 ``--animate`` and ``--pager`` need an interactive terminal and have no SVG.
 """
@@ -40,6 +44,10 @@ IMG_OUT = ROOT / "docs" / "img"
 SNIPPETS_OUT = ROOT / "docs" / "snippets"
 WIDTH = 72  # columns the CLI renders into
 HELP_WIDTH = 100  # --help tables need more room than the examples
+HELP_TEXT = SNIPPETS_OUT / "commands" / "help.txt"  # plain-text --help for the docs
+README = ROOT / "README.md"
+HELP_START = "<!-- gradient-help:start -->"  # README markers around the --help block
+HELP_END = "<!-- gradient-help:end -->"
 TITLE = "rich-gradient-cli"  # window title of every screenshot
 PADDING = (1, 2)  # (vertical, horizontal) padding around the output inside the window
 
@@ -203,12 +211,79 @@ def run(argv: list[str], stdin: str | None, *, columns: int = WIDTH) -> str:
     return result.stdout.rstrip("\n")
 
 
+def _cli_command() -> list[str]:
+    """Return the command that runs the CLI as ``gradient``.
+
+    Prefer the ``gradient`` script installed beside this interpreter, so help says
+    ``Usage: gradient ...``; ``python -m rich_gradient_cli`` (the fallback) would
+    show up in the usage line instead.
+    """
+    script = Path(sys.executable).with_name("gradient")
+    return [str(script)] if script.is_file() else [sys.executable, "-m", "rich_gradient_cli"]
+
+
 def _run_cli(argv: list[str], stdin: str | None, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
-    """Run the CLI module; ``argv`` comes only from the static example tables."""
+    """Run the CLI; ``argv`` comes only from the static example tables."""
     return subprocess.run(  # nosec B603 # nosemgrep
-        [sys.executable, "-m", "rich_gradient_cli", *argv],
+        [*_cli_command(), *argv],
         input=stdin, capture_output=True, text=True, cwd=ROOT, env=env, check=False,
     )
+
+
+def plain_help(*, columns: int = HELP_WIDTH) -> str:
+    """Return ``gradient --help`` as plain text: no color, no hyperlinks, no trailing spaces.
+
+    Color is forced off by removing everything that makes Rich or Typer force a
+    terminal (``FORCE_COLOR``, ``PY_COLORS``, ``GITHUB_ACTIONS``) and setting
+    ``NO_COLOR``; stdout is a pipe, so the output is plain characters.
+    """
+    env = {**os.environ, "COLUMNS": str(columns), "NO_COLOR": "1", "TERM": "dumb"}
+    for name in ("FORCE_COLOR", "PY_COLORS", "GITHUB_ACTIONS", "COLORTERM",
+                 "AMPLITUDE_API_KEY", "GRADIENT_COLORS", "RICH_THEME"):
+        env.pop(name, None)
+    with tempfile.TemporaryDirectory() as config_home:
+        env["XDG_CONFIG_HOME"] = config_home  # never read the user's real telemetry config
+        result = _run_cli(["--help"], None, env)
+    if result.returncode != 0:
+        raise RuntimeError(f"--help failed ({result.returncode}): {result.stderr}")
+    lines = [line.rstrip() for line in result.stdout.splitlines()]
+    return "\n".join(lines).strip("\n") + "\n"
+
+
+def replace_between_markers(text: str, block: str, *, start: str = HELP_START, end: str = HELP_END) -> str:
+    """Return ``text`` with everything between the ``start`` and ``end`` lines set to ``block``.
+
+    Raises:
+        ValueError: If either marker is missing, or ``end`` comes before ``start``.
+    """
+    head, sep, rest = text.partition(start)
+    if not sep:
+        raise ValueError(f"marker {start!r} not found")
+    _, sep, tail = rest.partition(end)
+    if not sep:
+        raise ValueError(f"marker {end!r} not found after {start!r}")
+    return f"{head}{start}\n{block.rstrip(chr(10))}\n{end}{tail}"
+
+
+def help_markdown(help_text: str) -> str:
+    """Return ``help_text`` as a collapsible ``gradient --help`` code block for the README."""
+    return (
+        "<details>\n<summary><code>gradient --help</code></summary>\n\n"
+        f"```text\n{help_text.rstrip(chr(10))}\n```\n\n</details>"
+    )
+
+
+def write_help_text() -> None:
+    """Save plain-text ``--help`` to ``HELP_TEXT`` and refresh the copy in ``README.md``.
+
+    ``docs/options.md`` includes ``HELP_TEXT`` with ``--8<--``, so the docs need no
+    edit; the README gets the text pasted between its ``gradient-help`` markers.
+    """
+    help_text = plain_help()
+    HELP_TEXT.write_text(help_text, encoding="utf-8")
+    readme = README.read_text(encoding="utf-8")
+    README.write_text(replace_between_markers(readme, help_markdown(help_text)), encoding="utf-8")
+    print(f"wrote {HELP_TEXT.relative_to(ROOT)} + README.md --help block")
 
 
 def shell_command(argv: list[str], stdin: str | None) -> str:
@@ -241,11 +316,12 @@ def write_example(group: str, name: str, commands: list[Command], *, width: int 
 
 
 def main() -> None:
-    """Generate every SVG and snippet."""
+    """Generate every SVG and snippet, and the plain-text ``--help`` (docs + README)."""
     for group in ("commands", "options"):
         (IMG_OUT / group).mkdir(parents=True, exist_ok=True)
         (SNIPPETS_OUT / group).mkdir(parents=True, exist_ok=True)
     write_example("commands", "help", [(["--help"], None)], width=HELP_WIDTH)
+    write_help_text()
     for name, commands in MODES.items():
         write_example("commands", name, commands)
     for name, commands in OPTIONS.items():

@@ -12,7 +12,13 @@ The argument is a file, an `http(s)` URL, `-` for stdin, or literal text. Run `g
 
 ![help](img/commands/help.svg)
 
-Options shared with `rich-cli` use the same spelling. Gradient options are long-only. `-h` means `--head`, so use `--help` for help.
+??? example "`gradient --help` as text"
+
+    ```text
+    --8<-- "docs/snippets/commands/help.txt"
+    ```
+
+Options shared with `rich-cli` use the same spelling. Gradient options are long-only. `-h LINES` means `--head LINES`, but a bare `-h` (or `gradient FILE -h`) shows help, the same as `--help`.
 
 ## Renderable
 
