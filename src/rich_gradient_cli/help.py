@@ -21,9 +21,8 @@ error.
 import os
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import click
 import typer.rich_utils as typer_rich_utils
 from rich.console import Console, Group, RenderableType
 from rich.panel import Panel as RichPanel
@@ -39,6 +38,11 @@ from typer.core import TyperCommand
 
 from .options import validate_colors
 from .version import VERSION
+
+if TYPE_CHECKING:
+    # Only for annotations: Typer 0.26+ vendors Click as ``typer._click`` and no
+    # longer installs ``click``, so importing it at runtime breaks fresh installs.
+    import click
 
 #: Environment variable shared with ``--colors``; also colors the help panels.
 COLORS_ENV = "GRADIENT_COLORS"
@@ -249,11 +253,11 @@ def expand_bare_help_flag(args: list[str]) -> list[str]:
 class GradientHelpCommand(TyperCommand):
     """A Typer command whose help is drawn in one gradient, framed by blank lines."""
 
-    def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
+    def parse_args(self, ctx: "click.Context", args: list[str]) -> list[str]:
         """Parse ``args``, treating a bare trailing ``-h`` as ``--help``."""
         return super().parse_args(ctx, expand_bare_help_flag(args))
 
-    def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
+    def format_help(self, ctx: "click.Context", formatter: "click.HelpFormatter") -> None:
         """Print a gradient help screen: banner, Typer's help, then a rainbow epilog link.
 
         A blank line comes first; the blank line at the end is the newline Click

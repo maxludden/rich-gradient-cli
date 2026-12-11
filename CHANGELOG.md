@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.4.12 - Unreleased
+
+### Fixed
+
+- `gradient` no longer fails to start with `ModuleNotFoundError: No module named 'click'` on a fresh install. `rich_gradient_cli.help` (added in 0.4.10) imported `click` at runtime, but Typer 0.26+ vendors Click as `typer._click` and no longer installs it, so 0.4.10 and 0.4.11 only worked where `click` happened to be installed (such as the dev environment, whose `uv.lock` pins Typer 0.21.1). The import is now only for type checking. This is what broke the Homebrew formula's `gradient --version` test, so the tap is still on 0.4.9.
+- `pygments` (imported by `render.py`) is now a declared dependency instead of relying on `rich` to pull it in.
+
+### Added
+
+- `tests/test_dependencies.py` fails if any module in `src/` imports a third-party package that isn't in `[project].dependencies` (imports under `if TYPE_CHECKING:` don't count).
+- The publish workflow's build job installs the built wheel into a fresh environment with the newest dependencies and no lock file, and runs `gradient --version` and `gradient hello`, before anything is published.
+
+### Changed
+
+- The tests no longer import `click`: `test_cli.py` checks `param.param_type_name == "option"` and `test_help.py` uses `typer.Context`, so the suite passes with both the locked Typer 0.21.1 and Typer 0.29.
+
 ## 0.4.11 - 2026-12-05
 
 ### Changed

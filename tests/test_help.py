@@ -5,8 +5,8 @@ import re
 import time
 from types import SimpleNamespace
 
-import click
 import pytest
+import typer
 import typer.rich_utils as typer_rich_utils
 from rich.console import Console
 from rich.panel import Panel as RichPanel
@@ -56,7 +56,7 @@ def render_help(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     console = typer_rich_utils._get_rich_console()
     monkeypatch.setattr(typer_rich_utils, "_get_rich_console", lambda stderr=False: console)
     command = get_command(app)
-    with console.capture() as capture, click.Context(command, info_name="gradient") as ctx:
+    with console.capture() as capture, typer.Context(command, info_name="gradient") as ctx:
         command.get_help(ctx)
     return capture.get().splitlines()
 
