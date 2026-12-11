@@ -3,7 +3,6 @@
 import json
 from pathlib import Path
 
-import click
 import pytest
 from typer.main import get_command
 from typer.testing import CliRunner
@@ -27,7 +26,8 @@ def test_no_duplicate_option_strings() -> None:
     command = get_command(app)
     seen: list[str] = []
     for param in command.params:
-        if isinstance(param, click.Option):
+        # Not isinstance(click.Option): Typer 0.26+ uses its own vendored copy of Click.
+        if param.param_type_name == "option":
             seen.extend(param.opts + param.secondary_opts)
     assert len(seen) == len(set(seen))
     assert command.context_settings["help_option_names"] == ["--help"]

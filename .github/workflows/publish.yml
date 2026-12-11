@@ -57,6 +57,16 @@ jobs:
           python-version: "3.12"
       - name: Build sdist and wheel
         run: uv build
+      - name: Smoke-test the wheel in a fresh environment
+        # Install the wheel with the newest dependencies from PyPI and no lock file,
+        # the way pip and Homebrew do. An import that only works because uv.lock
+        # pins an older dependency (0.4.10 and 0.4.11 imported click, which
+        # Typer 0.26+ no longer installs) fails here instead of after the release
+        # is already on PyPI.
+        run: |
+          wheel=$(ls dist/*.whl)
+          uv run --isolated --no-project --with "$wheel" gradient --version
+          uv run --isolated --no-project --with "$wheel" gradient hello
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dist
