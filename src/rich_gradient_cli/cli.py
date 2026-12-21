@@ -11,7 +11,7 @@ from rich.console import Console, RenderableType
 from .export import export_renderable
 from .help import DOCS_URL, GradientHelpCommand, show_animated_version
 from .options import parse_padding, parse_style, validate_colors, validate_highlights
-from .render import RenderConfig, Runnable, build_output, spectrum_output
+from .render import DEFAULT_PADDING, RenderConfig, Runnable, build_output, spectrum_output
 from .resource import Mode, Resource, ResourceError, detect_mode, read_resource
 from .telemetry import run_telemetry_action
 from .version import VERSION
@@ -187,7 +187,7 @@ def main(
     width: Annotated[int | None, typer.Option("--width", "-w", min=1, metavar="SIZE", help="Fit output to SIZE characters.", rich_help_panel=LAYOUT)] = None,
     max_width: Annotated[int | None, typer.Option("--max-width", "-W", min=1, metavar="SIZE", help="Set maximum width to SIZE characters.", rich_help_panel=LAYOUT)] = None,
     expand: Annotated[bool | None, typer.Option("--expand/--no-expand", "-e", help="Expand to full width (default: auto).", rich_help_panel=LAYOUT)] = None,
-    padding: Annotated[str | None, typer.Option("--padding", "-d", metavar="TOP,RIGHT,BOTTOM,LEFT", help="Padding around output: 1, 2 or 4 comma-separated integers.", rich_help_panel=LAYOUT)] = None,
+    padding: Annotated[str | None, typer.Option("--padding", "-d", metavar="TOP,RIGHT,BOTTOM,LEFT", help="Padding around output: 1, 2 or 4 comma-separated integers (--usage and SVG exports default to 1,2).", rich_help_panel=LAYOUT)] = None,
     panel: Annotated[Box | None, typer.Option("--panel", "-a", metavar="BOX", help="Wrap the output in a gradient panel: ascii, ascii2, square, rounded, heavy, double, none.", rich_help_panel=LAYOUT)] = None,
     panel_style: Annotated[str, typer.Option("--panel-style", "-S", metavar="STYLE", help="Panel border style.", rich_help_panel=LAYOUT)] = "",
     border_only: Annotated[bool, typer.Option("--border-only", help="With --panel, paint only the border with the gradient; the content keeps its own colors.", rich_help_panel=LAYOUT)] = False,
@@ -358,7 +358,16 @@ def main(
         else:
             console.print(renderable)
         if export_svg or export_html:
-            export_renderable(renderable, svg=export_svg, html=export_html, width=console.width)
+            # SVG images get DEFAULT_PADDING unless the user set --padding or
+            # the output (--usage) is already padded.
+            pad_svg = padding is None and invoked_mode != Mode.USAGE.value
+            export_renderable(
+                renderable,
+                svg=export_svg,
+                html=export_html,
+                width=console.width,
+                svg_padding=DEFAULT_PADDING if pad_svg else None,
+            )
     except ResourceError as exc:
         raise _fail(str(exc)) from exc
     except ValueError as exc:

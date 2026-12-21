@@ -46,8 +46,8 @@ class Runnable(Protocol):
         """Run the animation until it finishes or is interrupted."""
 
 
-USAGE_PADDING: tuple[int, int] = (1, 2)
-"""Default padding (top/bottom, left/right) around ``--usage`` output."""
+DEFAULT_PADDING: tuple[int, int] = (1, 2)
+"""Padding (top/bottom, left/right) for ``--usage`` output and SVG exports, unless ``--padding`` is given."""
 USAGE_MAX_WIDTH = 100
 """Widest layout ``--usage`` re-wraps help to: long lines are hard to read."""
 USAGE_THEME: dict[str, str] = {
@@ -379,7 +379,7 @@ def _usage(resource: Resource, width: int) -> RenderableType:
 
 def usage_width(cfg: RenderConfig, console_width: int) -> int:
     """Return the width help text is re-wrapped to inside padding and panel borders."""
-    left = right = USAGE_PADDING[1]
+    left = right = DEFAULT_PADDING[1]
     padding = parse_padding(cfg.padding)
     if isinstance(padding, int):
         left = right = padding
@@ -567,7 +567,7 @@ def build_output(
     expand = resolve_expand(mode, cfg)
     padding = parse_padding(cfg.padding)
     if mode is Mode.USAGE and padding is None:
-        padding = USAGE_PADDING
+        padding = DEFAULT_PADDING
     common = {**_gradient_kwargs(cfg), **_highlights(cfg)}
 
     if mode is Mode.INSPECT and not animated:
@@ -691,6 +691,7 @@ def spectrum_output(cfg: RenderConfig) -> RenderableType:
 
 
 __all__ = [
+    "DEFAULT_PADDING",
     "RenderConfig",
     "Runnable",
     "build_inner",

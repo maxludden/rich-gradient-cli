@@ -166,7 +166,7 @@ gradient https://example.com/page.md
 
 ![usage](img/commands/usage.svg)
 
-Programs that print help to stderr need `2>&1`, e.g. `ssh --help 2>&1 | gradient --usage -`.
+Programs that print help to stderr need `2>&1`, e.g. `ssh --help 2>&1 | gradient --usage -`. With `--animate` the whole page is animated, descriptions included.
 
 ## Animation
 

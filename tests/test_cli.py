@@ -277,7 +277,7 @@ def test_inspect_uses_gradient_inspect_and_panel_options() -> None:
 )
 def test_rule_title_centered_by_default(flag: str | None, expected: str) -> None:
     """Rule titles are centered like Rich's Rule unless -l/-r is given."""
-    args = ["Title", "-u", "-w", "30"] + ([flag] if flag else [])
+    args = ["Title", "-u", "-w", "30", "-d", "0"] + ([flag] if flag else [])
     line = run(*args).stdout.splitlines()[0]
     before, after = line.split("Title")
     if expected == "center":
@@ -309,3 +309,35 @@ def test_usage_conflicts_with_other_modes() -> None:
     """--usage is a renderable flag like the others."""
     result = runner.invoke(app, ["--usage", "--markdown", "-"], input="x")
     assert result.exit_code == 2
+
+
+def test_terminal_output_unpadded_by_default() -> None:
+    """Plain terminal output isn't padded unless --padding is given."""
+    assert run("hello").stdout.splitlines()[0] == "hello"
+    assert run("hello", "-d", "1,2").stdout.splitlines()[1] == "  hello  "
+
+
+def test_usage_padded_by_default() -> None:
+    """--usage output is padded (1, 2) by default."""
+    lines = run("--usage", "-", input="Usage: tool [-v]\n").stdout.splitlines()
+    assert lines[0].strip() == "" and lines[1].startswith("  Usage:")
+
+
+@pytest.mark.parametrize(
+    ("args", "padded"),
+    [([], True), (["-d", "0"], False), (["--usage"], False)],
+)
+def test_svg_export_padding(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, args: list[str], padded: bool) -> None:
+    """SVG exports get (1, 2) padding unless --padding is given; --usage isn't padded twice."""
+    import rich_gradient_cli.cli as cli_module
+
+    seen: dict[str, object] = {}
+
+    def fake_export(renderable: object, **kwargs: object) -> None:
+        seen.update(kwargs)
+
+    monkeypatch.setattr(cli_module, "export_renderable", fake_export)
+    source = "Usage: tool [-v]\n" if "--usage" in args else "hello"
+    result = run("-", *args, "--export-svg", str(tmp_path / "a.svg"), input=source)
+    assert result.exit_code == 0, result.output
+    assert (seen["svg_padding"] is not None) is padded

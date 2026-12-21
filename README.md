@@ -98,7 +98,7 @@ Run `gradient --help` for the full list, or read the [options reference](https:/
 <summary><code>gradient --help</code></summary>
 
 ```text
-             gradient 0.4.12
+             gradient 0.5.0
 
  Usage: gradient [OPTIONS] [PATH,TEXT,URL, or '-']
 
@@ -164,7 +164,8 @@ Run `gradient --help` for the full list, or read the [options reference](https:/
 │ --expand          -e  --no-expand                           Expand to full width (default:       │
 │                                                             auto).                               │
 │ --padding         -d                 TOP,RIGHT,BOTTOM,LEFT  Padding around output: 1, 2 or 4     │
-│                                                             comma-separated integers.            │
+│                                                             comma-separated integers (--usage    │
+│                                                             and SVG exports default to 1,2).     │
 │ --panel           -a                 BOX                    Wrap the output in a gradient panel: │
 │                                                             ascii, ascii2, square, rounded,      │
 │                                                             heavy, double, none.                 │
