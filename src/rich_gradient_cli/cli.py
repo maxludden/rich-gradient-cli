@@ -163,6 +163,7 @@ def main(
     inspect: Annotated[bool, typer.Option("--inspect", help="Inspect a Python object, e.g. 'str' or 'rich.console.Console'. Imports/evals RESOURCE: never pass untrusted text.", rich_help_panel=RENDERABLE)] = False,
     tree: Annotated[bool, typer.Option("--tree", help="Display a directory (or lines of text) as a tree.", rich_help_panel=RENDERABLE)] = False,
     columns: Annotated[bool, typer.Option("--columns", help="Lay out each line as a column cell.", rich_help_panel=RENDERABLE)] = False,
+    usage: Annotated[bool, typer.Option("--usage", help="Format --help/--version or man-page text, e.g. 'mytool --help | gradient --usage -'.", rich_help_panel=RENDERABLE)] = False,
     spectrum: Annotated[bool, typer.Option("--spectrum", help="Show the rich-gradient color spectrum.", rich_help_panel=RENDERABLE)] = False,
     # --- Gradient -------------------------------------------------------------
     colors: Annotated[str | None, typer.Option("--colors", envvar="GRADIENT_COLORS", metavar="COLORS", help="Comma-separated gradient colors (names, hex, CSS names).", rich_help_panel=GRADIENT)] = None,
@@ -247,6 +248,7 @@ def main(
         Mode.TEXT: print_, Mode.MARKDOWN: markdown, Mode.SYNTAX: syntax, Mode.JSON: json_,
         Mode.CSV: csv_, Mode.RULE: rule, Mode.TREE: tree, Mode.COLUMNS: columns,
         Mode.SPECTRUM: spectrum, Mode.RST: rst, Mode.IPYNB: ipynb, Mode.INSPECT: inspect,
+        Mode.USAGE: usage,
     }
     chosen = [mode for mode, flag in selected.items() if flag]
     if len(chosen) > 1:

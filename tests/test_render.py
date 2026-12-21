@@ -185,3 +185,75 @@ def test_syntax_keeps_token_colors_but_gradients_plain_text() -> None:
     # monokai string yellow survives alongside many gradient colors
     assert "#e6db74" in colors
     assert len(colors) > 3
+
+
+HELP = (
+    "Usage: mytool [OPTIONS] <FILE>\n\n"
+    "Options:\n"
+    "  -o, --output <PATH>  Write the result to PATH\n"
+    "  -q, --quiet          Print nothing but errors\n"
+)
+
+
+def _styled_chars(renderable: object, width: int = 80) -> tuple[str, list[object]]:
+    """Render to one string plus the style of each character (gradients split per char)."""
+    console = Console(width=width, color_system="truecolor", file=open("/dev/null", "w"))
+    text, styles = "", []
+    for seg in console.render(renderable):
+        if seg.control:
+            continue
+        text += seg.text
+        styles.extend([seg.style] * len(seg.text))
+    return text, styles
+
+
+def test_usage_keeps_every_word() -> None:
+    """--usage loses no text from the help page."""
+    out = _render(build_output(Mode.USAGE, _res(HELP), RenderConfig(), Console(width=60), animated=False))
+    assert out.split() == HELP.split()
+
+
+def test_usage_gradient_on_flags_not_descriptions() -> None:
+    """Flags take gradient truecolor; description words keep the default foreground."""
+    from rich.color import ColorType
+
+    built = build_output(
+        Mode.USAGE, _res(HELP), RenderConfig(colors="red,blue"), Console(width=80), animated=False
+    )
+    text, styles = _styled_chars(built)
+    flag = styles[text.index("--output") : text.index("--output") + len("--output")]
+    desc = styles[text.index("Write") : text.index("Write") + len("Write")]
+    assert all(s.color.type is ColorType.TRUECOLOR and s.bold for s in flag)
+    assert len({s.color for s in flag}) > 1  # a ramp, not one color
+    assert all(s.color.is_default for s in desc)
+
+
+def test_usage_default_padding() -> None:
+    """--usage pads (1, 2) by default and honors --padding."""
+    out = _render(build_output(Mode.USAGE, _res(HELP), RenderConfig(), Console(width=60), animated=False))
+    lines = out.splitlines()
+    assert lines[0].strip() == "" and lines[1].startswith("  Usage:")
+    out = _render(
+        build_output(Mode.USAGE, _res(HELP), RenderConfig(padding="0"), Console(width=60), animated=False)
+    )
+    assert out.splitlines()[0].startswith("Usage:")
+
+
+def test_usage_panel_fits_width() -> None:
+    """In a panel, help is re-wrapped inside the border and padding, so nothing overflows."""
+    from rich_gradient_cli.render import usage_width
+
+    cfg = RenderConfig(panel=True)
+    assert usage_width(cfg, 60) == 60 - 4 - 2
+    assert usage_width(RenderConfig(), 200) == 100 - 4
+    long_help = "Options:\n  -x, --extra   " + "word " * 40 + "\n"
+    built = build_output(Mode.USAGE, _res(long_help), cfg, Console(width=60), animated=False)
+    out = _render(built)
+    assert all(len(line) <= 60 for line in out.splitlines())
+    assert out.count("word") == 40
+
+
+def test_usage_empty_input() -> None:
+    """Empty help text is a clear error."""
+    with pytest.raises(ResourceError, match="--usage"):
+        build_inner(Mode.USAGE, _res("  \n"), RenderConfig())

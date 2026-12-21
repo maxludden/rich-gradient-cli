@@ -27,6 +27,8 @@
 │                       Imports/evals RESOURCE: never pass untrusted text.                         │
 │ --tree                Display a directory (or lines of text) as a tree.                          │
 │ --columns             Lay out each line as a column cell.                                        │
+│ --usage               Format --help/--version or man-page text, e.g. 'mytool --help | gradient   │
+│                       --usage -'.                                                                │
 │ --spectrum            Show the rich-gradient color spectrum.                                     │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Gradient ───────────────────────────────────────────────────────────────────────────────────────╮

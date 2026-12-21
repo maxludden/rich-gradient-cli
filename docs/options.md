@@ -35,6 +35,7 @@ Pick at most one of these. Giving two is a usage error. With none, the file exte
 | `--ipynb` | Jupyter notebook |
 | `--syntax` | Syntax-highlighted code |
 | `--inspect` | A Python object, e.g. `str` or `rich.console.Console` (imports/evaluates its argument: never pass untrusted text) |
+| `--usage` | `--help`/`--version` output or a man page: flags and headings take the gradient, descriptions stay plain. Padded `1,2` unless `--padding` is given |
 | `--tree` | A directory (or lines of text) as a tree |
 | `--columns` | Each line as a column cell |
 | `--spectrum` | The rich-gradient color palette |

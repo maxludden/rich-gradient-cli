@@ -295,3 +295,17 @@ def test_colored_panel_style_colors_the_border() -> None:
     assert result.exit_code == 0
     top = result.stdout.splitlines()[0]
     assert top.startswith("\x1b[31m╭") and "\x1b[34m" not in top
+
+
+def test_usage_stdin() -> None:
+    """--usage formats piped --help output."""
+    help_text = "Usage: tool [-v]\n\nOptions:\n  -v, --verbose   Be loud\n"
+    result = runner.invoke(app, ["--usage", "-"], input=help_text)
+    assert result.exit_code == 0, result.output
+    assert "--verbose" in result.output and "Be loud" in result.output
+
+
+def test_usage_conflicts_with_other_modes() -> None:
+    """--usage is a renderable flag like the others."""
+    result = runner.invoke(app, ["--usage", "--markdown", "-"], input="x")
+    assert result.exit_code == 2
