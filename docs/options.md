@@ -35,6 +35,7 @@ Pick at most one of these. Giving two is a usage error. With none, the file exte
 | `--ipynb` | Jupyter notebook |
 | `--syntax` | Syntax-highlighted code |
 | `--inspect` | A Python object, e.g. `str` or `rich.console.Console` (imports/evaluates its argument: never pass untrusted text) |
+| `--usage` | `--help`/`--version` output or a man page: flags and headings take the gradient, descriptions stay plain |
 | `--tree` | A directory (or lines of text) as a tree |
 | `--columns` | Each line as a column cell |
 | `--spectrum` | The rich-gradient color palette |
@@ -109,7 +110,7 @@ Colors can be Rich color names, hex codes (including the short `#abc` form) or C
 | `-w`, `--width SIZE` | Fit the output to SIZE characters. |
 | `-W`, `--max-width SIZE` | Never be wider than SIZE characters. |
 | `-e`, `--expand` / `--no-expand` | Fill the full width. By default panels, Markdown and code expand; everything else shrinks to its content. |
-| `-d`, `--padding T,R,B,L` | Padding as 1, 2 or 4 comma-separated integers. |
+| `-d`, `--padding T,R,B,L` | Padding as 1, 2 or 4 comma-separated integers. `--usage` output and `--export-svg` images default to `1,2`; `0` turns it off. |
 | `-a`, `--panel BOX` | Wrap the output in a gradient panel: `ascii`, `ascii2`, `square`, `rounded`, `heavy`, `double` or `none`. |
 | `-S`, `--panel-style STYLE` | Style of the panel border. A color (e.g. `red` or `bold white`) gives a solid border with the gradient on the content only; attributes alone (e.g. `bold`) keep the gradient border. |
 | `--border-only` | With `--panel`, paint only the border (and its title) with the gradient. The content keeps its own colors. |

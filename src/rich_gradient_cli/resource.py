@@ -35,6 +35,7 @@ class Mode(str, Enum):
     RST = "rst"
     IPYNB = "ipynb"
     INSPECT = "inspect"
+    USAGE = "usage"
 
 
 @dataclass(frozen=True)

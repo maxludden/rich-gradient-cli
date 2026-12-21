@@ -156,6 +156,18 @@ gradient https://example.com/page.md
 !!! warning
     `--inspect` imports or evaluates its argument as Python. Never pass it text you don't trust.
 
+## Help pages
+
+`--usage` formats `--help` or `--version` output (or a man page) piped in, read from a file, or fetched from a URL. [rich-help](https://pypi.org/project/rich-help/) parses the page and re-wraps it to your terminal (100 columns at most). Headings, commands, flags and metavars take the gradient. Descriptions keep your terminal's foreground color so they're easy to read. The output is padded `1,2` unless you pass `--padding`.
+
+```bash
+--8<-- "docs/snippets/commands/usage.sh"
+```
+
+![usage](img/commands/usage.svg)
+
+Programs that print help to stderr need `2>&1`, e.g. `ssh --help 2>&1 | gradient --usage -`. With `--animate` the whole page is animated, descriptions included.
+
 ## Animation
 
 `--animate` animates the gradient in an interactive terminal. Add `--duration SECONDS` to stop automatically; otherwise press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop it.

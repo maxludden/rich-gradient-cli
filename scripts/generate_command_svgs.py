@@ -96,6 +96,11 @@ MODES: dict[str, Example] = {
     "rst": one(["-", "--rst", "--colors", "orange,magenta"],
                "Title\n=====\n\nSome *emphasis* and a list:\n\n- one\n- two\n"),
     "inspect": one(["str", "--inspect", "--colors", "green,cyan"]),
+    "usage": one(["-", "--usage", "--colors", "cyan,magenta"],
+                 "Usage: mytool [OPTIONS] <FILE>\n\nRender a file.\n\nOptions:\n"
+                 "  -o, --output <PATH>  Write the result to PATH\n"
+                 "  -q, --quiet          Print nothing but errors\n"
+                 "  -h, --help           Show this message and exit\n"),
     "ipynb": one(["-", "--ipynb", "--colors", "cyan,magenta"],
                  '{"cells":[{"cell_type":"code","execution_count":1,"source":["print(1 + 1)"],'
                  '"outputs":[{"output_type":"stream","text":["2\\n"]}]}],'

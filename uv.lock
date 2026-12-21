@@ -635,7 +635,7 @@ wheels = [
 
 [[package]]
 name = "rich-gradient-cli"
-version = "0.4.12"
+version = "0.5.0"
 source = { editable = "." }
 dependencies = [
     { name = "amplitude-analytics" },
@@ -643,6 +643,7 @@ dependencies = [
     { name = "rich" },
     { name = "rich-color-ext" },
     { name = "rich-gradient" },
+    { name = "rich-help" },
     { name = "rich-rst" },
     { name = "typer" },
 ]
@@ -676,6 +677,7 @@ requires-dist = [
     { name = "rich", specifier = ">=15.0.0" },
     { name = "rich-color-ext", specifier = ">=3.0.0" },
     { name = "rich-gradient", specifier = ">=0.4.4" },
+    { name = "rich-help", specifier = ">=0.1.0" },
     { name = "rich-rst", specifier = ">=2.2.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.15.0" },
     { name = "typer", specifier = ">=0.21.1" },
@@ -686,6 +688,18 @@ provides-extras = ["dev", "docs"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.0.2" }]
+
+[[package]]
+name = "rich-help"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "rich" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fa/b1/93e3384516659cd2fb5724313c5376578c0833d4da750e1dae585133e96c/rich_help-0.1.0.tar.gz", hash = "sha256:e27c3c53b706b437eae3106cdfef8e90eb499067f829c1d6f0c8b61e87cc5be8", size = 16066, upload-time = "2026-12-21T13:02:29.826Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d0/26/c8e1823ecf6ff835e521d5e9b0fabb7296052ea49c59ed0e86888ac1f93b/rich_help-0.1.0-py3-none-any.whl", hash = "sha256:8f225912cda681875c7eac75457bb14bf13d9ece8401234e43fb997b1761267b", size = 19505, upload-time = "2026-12-21T13:02:28.964Z" },
+]
 
 [[package]]
 name = "rich-rst"

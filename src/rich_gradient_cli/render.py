@@ -32,6 +32,7 @@ from rich.color import Color
 from rich.style import Style
 from rich.syntax import Syntax as RichSyntax
 from pygments.token import Token
+from rich_help import render_help
 
 from .options import BOXES, parse_colors, parse_mapping, parse_padding, parse_style
 from .resource import Mode, Resource, ResourceError
@@ -44,6 +45,34 @@ class Runnable(Protocol):
     def run(self) -> None:
         """Run the animation until it finishes or is interrupted."""
 
+
+DEFAULT_PADDING: tuple[int, int] = (1, 2)
+"""Padding (top/bottom, left/right) for ``--usage`` output and SVG exports, unless ``--padding`` is given."""
+USAGE_MAX_WIDTH = 100
+"""Widest layout ``--usage`` re-wraps help to: long lines are hard to read."""
+USAGE_THEME: dict[str, str] = {
+    # Structure (no color): these segments take the gradient.
+    "heading": "bold",
+    "term": "bold",
+    "longflag": "bold",
+    "shortflag": "bold",
+    "placeholder": "italic",
+    "metavar": "italic",
+    "punct": "dim",
+    # Reading text (terminal's own foreground): kept out of the gradient so
+    # descriptions stay legible on any background.
+    "desc": "default",
+    "prose": "default",
+    "literal": "default",
+    "default": "dim italic default",
+    "env": "default",
+    "url": "underline default",
+}
+"""rich-help theme for ``--usage``.
+
+Styles without a color are painted by the gradient; ``default`` (the
+terminal's foreground) marks text the gradient must leave alone.
+"""
 
 DEFAULT_HUES = 5
 """Hues used by ``--rainbow`` / no ``--colors`` when ``--hues`` isn't given."""
@@ -341,8 +370,34 @@ def _inspect(resource: Resource, cfg: RenderConfig) -> RenderableType:
     return Inspect(resolve_object(resource.text), help=False, dunder=False, all=False, methods=True)
 
 
-def build_inner(mode: Mode, resource: Resource, cfg: RenderConfig) -> RenderableType:
-    """Build the plain Rich renderable for ``mode`` (before gradient styling)."""
+def _usage(resource: Resource, width: int) -> RenderableType:
+    """Format ``--help``/man-page text with rich-help, laid out for ``width`` columns."""
+    if not resource.text.strip():
+        raise ResourceError("--usage needs help text, e.g. `mytool --help | gradient --usage -`.")
+    return render_help(resource.text, theme=USAGE_THEME, width=width)
+
+
+def usage_width(cfg: RenderConfig, console_width: int) -> int:
+    """Return the width help text is re-wrapped to inside padding and panel borders."""
+    left = right = DEFAULT_PADDING[1]
+    padding = parse_padding(cfg.padding)
+    if isinstance(padding, int):
+        left = right = padding
+    elif isinstance(padding, tuple) and len(padding) == 2:
+        left = right = padding[1]
+    elif isinstance(padding, tuple) and len(padding) == 4:
+        right, left = padding[1], padding[3]
+    border = 2 if cfg.panel else 0
+    return max(20, min(console_width, USAGE_MAX_WIDTH) - left - right - border)
+
+
+def build_inner(
+    mode: Mode, resource: Resource, cfg: RenderConfig, *, width: int = 80
+) -> RenderableType:
+    """Build the plain Rich renderable for ``mode`` (before gradient styling).
+
+    ``width`` is the console width, used by modes that lay out their own lines.
+    """
     if mode is Mode.TEXT:
         return _text(resource, cfg)
     if mode is Mode.MARKDOWN:
@@ -366,6 +421,8 @@ def build_inner(mode: Mode, resource: Resource, cfg: RenderConfig) -> Renderable
         return _ipynb(resource, cfg)
     if mode is Mode.INSPECT:
         return _inspect(resource, cfg)
+    if mode is Mode.USAGE:
+        return _usage(resource, usage_width(cfg, width))
     if mode is Mode.COLUMNS:
         items = [line for line in resource.text.splitlines() if line.strip()]
         if not items:
@@ -465,6 +522,8 @@ def _solid_border_panel(
     padding: Any,
     gradient_cls: type[Gradient],
     common: dict[str, Any],
+    *,
+    syntax_base: bool = True,
 ) -> RenderableType:
     """Build a Rich panel whose border uses ``--panel-style`` around gradient content."""
     content = gradient_cls(
@@ -474,7 +533,7 @@ def _solid_border_panel(
         justify=cast(Any, cfg.align),
         **common,
     )
-    if gradient_cls is _KeepTokensGradient:
+    if gradient_cls is _KeepTokensGradient and syntax_base:
         content.base_color = _syntax_base_color(cfg)  # type: ignore[attr-defined]
     return RichPanel(
         content,
@@ -507,6 +566,8 @@ def build_output(
 
     expand = resolve_expand(mode, cfg)
     padding = parse_padding(cfg.padding)
+    if mode is Mode.USAGE and padding is None:
+        padding = DEFAULT_PADDING
     common = {**_gradient_kwargs(cfg), **_highlights(cfg)}
 
     if mode is Mode.INSPECT and not animated:
@@ -524,8 +585,10 @@ def build_output(
         )
         return _fit_width(report, expand, console, cfg)
 
-    inner = build_inner(mode, resource, cfg)
-    keep_tokens = mode in {Mode.SYNTAX, Mode.IPYNB}
+    inner = build_inner(mode, resource, cfg, width=console.width)
+    # Syntax keeps every token colored differently from the theme's base text;
+    # --usage keeps every colored segment (its theme leaves structure uncolored).
+    keep_tokens = mode in {Mode.SYNTAX, Mode.IPYNB, Mode.USAGE}
     panel_cls = _KeepTokensPanel if keep_tokens and not animated else Panel
     gradient_cls = _KeepTokensGradient if keep_tokens and not animated else Gradient
 
@@ -556,13 +619,16 @@ def build_output(
             )
         if panel_border_color(cfg) and not cfg.border_only:
             return _fit_width(
-                _solid_border_panel(inner, cfg, expand, padding, gradient_cls, common),
+                _solid_border_panel(
+                    inner, cfg, expand, padding, gradient_cls, common,
+                    syntax_base=mode is not Mode.USAGE,
+                ),
                 expand,
                 console,
                 cfg,
             )
         panel_out = panel_cls(inner, **panel_kwargs)
-        if keep_tokens:
+        if keep_tokens and mode is not Mode.USAGE:
             panel_out.base_color = _syntax_base_color(cfg)  # type: ignore[attr-defined]
         return _fit_width(panel_out, expand, console, cfg)
 
@@ -585,7 +651,7 @@ def build_output(
             ),
         )
     gradient = gradient_cls(cast(Any, inner), repeat_scale=cfg.repeat_scale, **gradient_kwargs)
-    if keep_tokens:
+    if keep_tokens and mode is not Mode.USAGE:
         gradient.base_color = _syntax_base_color(cfg)  # type: ignore[attr-defined]
     return _fit_width(gradient, expand, console, cfg, measure=inner)
 
@@ -625,6 +691,7 @@ def spectrum_output(cfg: RenderConfig) -> RenderableType:
 
 
 __all__ = [
+    "DEFAULT_PADDING",
     "RenderConfig",
     "Runnable",
     "build_inner",
@@ -633,4 +700,5 @@ __all__ = [
     "resolve_expand",
     "slice_lines",
     "spectrum_output",
+    "usage_width",
 ]

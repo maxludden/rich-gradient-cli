@@ -21,3 +21,13 @@ def test_export_bad_destination(tmp_path: Path) -> None:
     with pytest.raises(OSError) as info:
         export_renderable(Text("x"), svg=str(tmp_path / "missing" / "a.svg"))
     assert info.value.filename
+
+
+def test_svg_padding_only_on_svg(tmp_path: Path) -> None:
+    """svg_padding pads the SVG image but not the HTML export."""
+    svg, html = tmp_path / "a.svg", tmp_path / "a.html"
+    export_renderable(Text("hello"), svg=str(svg), html=str(html), width=20, svg_padding=(1, 2))
+    plain = tmp_path / "b.svg"
+    export_renderable(Text("hello"), svg=str(plain), width=20)
+    assert svg.read_text(encoding="utf-8").count("<text") > plain.read_text(encoding="utf-8").count("<text")
+    assert "hello" in html.read_text(encoding="utf-8")

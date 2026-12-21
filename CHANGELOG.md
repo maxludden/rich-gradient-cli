@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.5.0 - Unreleased
+
+### Added
+
+- `--usage` renders `--help`/`--version` output and man pages, read from stdin, a file or a URL: `mytool --help | gradient --usage -`. [rich-help](https://pypi.org/project/rich-help/) parses and re-wraps the page. Headings, commands, flags and metavars take the gradient; descriptions keep the terminal's own foreground color so they stay readable. The output gets `1,2` padding unless you pass `--padding`, and lines wrap at no more than 100 columns. New dependency: `rich-help>=0.1.0`.
+
+### Changed
+
+- `--export-svg` images are padded `1,2` (one blank line above and below, two columns either side) so the output doesn't sit flush against the window frame. Terminal output and `--export-html` are unchanged. `--padding` overrides it; `--padding 0` turns it off.
+
 ## 0.4.12 - Unreleased
 
 ### Fixed

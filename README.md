@@ -63,7 +63,7 @@ The file extension picks the renderable. A mode flag overrides it.
 | `.csv`, `.tsv` | Table | `--csv` |
 | Any other file | Syntax-highlighted code | `--syntax` |
 
-Some modes are only available as flags: `--tree` (a directory, or lines of text, as a tree), `-u`/`--rule` (a rule titled with the text), `--columns`, `--spectrum` (the color palette) and `--inspect` (a Python object).
+Some modes are only available as flags: `--tree` (a directory, or lines of text, as a tree), `-u`/`--rule` (a rule titled with the text), `--columns`, `--spectrum` (the color palette) `--inspect` (a Python object) and `--usage` (`--help` output or a man page).
 
 ### Examples
 
@@ -75,6 +75,7 @@ gradient "Title" --rule --colors blue,cyan    # a gradient rule
 gradient "Heads up" --panel rounded --title Notice
 gradient --tree src                           # a directory tree
 gradient str --inspect                        # inspect a Python object
+curl --help | gradient --usage -              # gradient-styled --help output
 gradient --spectrum                           # show the full palette
 gradient README.md --export-svg readme.svg    # also save as SVG (or -o file.html)
 ```
@@ -97,7 +98,7 @@ Run `gradient --help` for the full list, or read the [options reference](https:/
 <summary><code>gradient --help</code></summary>
 
 ```text
-             gradient 0.4.12
+             gradient 0.5.0
 
  Usage: gradient [OPTIONS] [PATH,TEXT,URL, or '-']
 
@@ -126,6 +127,8 @@ Run `gradient --help` for the full list, or read the [options reference](https:/
 │                       Imports/evals RESOURCE: never pass untrusted text.                         │
 │ --tree                Display a directory (or lines of text) as a tree.                          │
 │ --columns             Lay out each line as a column cell.                                        │
+│ --usage               Format --help/--version or man-page text, e.g. 'mytool --help | gradient   │
+│                       --usage -'.                                                                │
 │ --spectrum            Show the rich-gradient color spectrum.                                     │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ Gradient ───────────────────────────────────────────────────────────────────────────────────────╮
@@ -161,7 +164,8 @@ Run `gradient --help` for the full list, or read the [options reference](https:/
 │ --expand          -e  --no-expand                           Expand to full width (default:       │
 │                                                             auto).                               │
 │ --padding         -d                 TOP,RIGHT,BOTTOM,LEFT  Padding around output: 1, 2 or 4     │
-│                                                             comma-separated integers.            │
+│                                                             comma-separated integers (--usage    │
+│                                                             and SVG exports default to 1,2).     │
 │ --panel           -a                 BOX                    Wrap the output in a gradient panel: │
 │                                                             ascii, ascii2, square, rounded,      │
 │                                                             heavy, double, none.                 │
