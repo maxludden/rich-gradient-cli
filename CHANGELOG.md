@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 0.5.0 - Unreleased
+## 0.5.0 - 2026-12-23
 
 ### Added
 
@@ -12,7 +12,7 @@ All notable changes to this project will be documented in this file.
 
 - `--export-svg` images are padded `1,2` (one blank line above and below, two columns either side) so the output doesn't sit flush against the window frame. Terminal output and `--export-html` are unchanged. `--padding` overrides it; `--padding 0` turns it off.
 
-## 0.4.12 - Unreleased
+## 0.4.12 - 2026-12-11
 
 ### Fixed
 
